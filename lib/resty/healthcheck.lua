@@ -848,6 +848,9 @@ function checker:report_http_status(ip, port, hostname, http_status, check)
     limit = checks.unhealthy.http_failures
     ctr = CTR_HTTP
   else
+    self:log(DEBUG, "http status ", http_status, " for '", hostname or "",
+                    "(", ip, ":", port, ")' is in neither the healthy nor ",
+                    "the unhealthy list, ignoring")
     return
   end
 
