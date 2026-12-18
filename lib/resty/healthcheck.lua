@@ -431,7 +431,8 @@ end
 
 --- Add a target to the healthchecker.
 -- When the ip + port + hostname combination already exists, it will simply
--- return success (without updating `is_healthy` status).
+-- return success (without updating `is_healthy` status). If `hostheader`
+-- changed, the stored value is updated for subsequent active probes.
 -- @param ip IP address of the target to check.
 -- @param port the port to check against.
 -- @param hostname (optional) hostname to set as the host header in the HTTP
@@ -457,12 +458,13 @@ function checker:add_target(ip, port, hostname, is_healthy, hostheader)
     -- check whether we already have this target
     for _, target in ipairs(target_list) do
       if target.ip == ip and target.port == port and target.hostname == (hostname) then
-        if target.purge_time == nil then
+        if target.purge_time == nil and target.hostheader == hostheader then
           self:log(DEBUG, "adding an existing target: ", hostname or "", " ", ip,
                   ":", port, " (ignoring)")
           return false
         end
         target.purge_time = nil
+        target.hostheader = hostheader
         found = true
         internal_health = self:get_target_status(ip, port, hostname) and
                           "healthy" or "unhealthy"
